@@ -1,19 +1,40 @@
 !(function($) {
   "use strict";
 
-const btn = document.querySelector("#button");
+  // Validación de contraseña para Estudiantes del TCU
+  const btn = document.querySelector("#button");
+  const inputPass = document.getElementById("textPassword");
 
-btn.addEventListener("click",
-  function checkPassword() {
+  function checkPassword(e) {
+    if (e) e.preventDefault(); // Evita que el formulario recargue la página
+
     var password = "tcu572";
-    var textpassword = document.getElementById("textPassword").value;
+    var textpassword = inputPass ? inputPass.value.trim() : "";
 
-    if(password == textpassword){
-      window.open("/documents/documents.html")
+    if (password === textpassword) {
+      const enSubcarpeta = window.location.pathname.includes('/about/') ||
+                           window.location.pathname.includes('/blogs/') ||
+                           window.location.pathname.includes('/documents/') ||
+                           window.location.pathname.includes('/inaturalist/');
+
+      const destino = enSubcarpeta ? "../documents/documents.html" : "documents/documents.html";
+      window.location.href = destino;
     } else {
       alert("Contraseña incorrecta. Inténtelo de nuevo.");
     }
-  });
+  }
+
+  if (btn) {
+    btn.addEventListener("click", checkPassword);
+  }
+
+  if (inputPass) {
+    inputPass.addEventListener("keypress", function(e) {
+      if (e.key === "Enter") {
+        checkPassword(e);
+      }
+    });
+  }
 
   // Toggle .header-scrolled class to #header when page is scrolled
   $(window).scroll(function() {
@@ -24,24 +45,68 @@ btn.addEventListener("click",
     }
   });
 
-  if ($(window).scrollTop() > 100) {
-    $('#header').addClass('header-scrolled');
+  // Inicializa el Header Sticky y el Menú Hamburguesa una vez cargado el navbar
+  function initHeaderYMenuMovil() {
+    if ($(window).scrollTop() > 100) {
+      $('#header').addClass('header-scrolled');
+    }
+
+    // Stick the header at top on scroll
+    if ($("#header").length && $.fn.sticky) {
+      $("#header").sticky({
+        topSpacing: 0,
+        zIndex: '50'
+      });
+    }
+
+    // Mobile Navigation (Botón hamburguesa)
+    if ($('.nav-menu').length && !$('.mobile-nav-toggle').length) {
+      var $mobile_nav = $('.nav-menu').clone().prop({
+        class: 'mobile-nav d-lg-none'
+      });
+      $('body').append($mobile_nav);
+      $('body').prepend('<button type="button" class="mobile-nav-toggle d-lg-none"><i class="icofont-navigation-menu"></i></button>');
+      $('body').append('<div class="mobile-nav-overly"></div>');
+
+      $(document).on('click', '.mobile-nav-toggle', function(e) {
+        $('body').toggleClass('mobile-nav-active');
+        $('.mobile-nav-toggle i').toggleClass('icofont-navigation-menu icofont-close');
+        $('.mobile-nav-overly').toggle();
+      });
+
+      $(document).on('click', '.mobile-nav .drop-down > a', function(e) {
+        e.preventDefault();
+        $(this).next().slideToggle(300);
+        $(this).parent().toggleClass('active');
+      });
+
+      $(document).click(function(e) {
+        var container = $(".mobile-nav, .mobile-nav-toggle");
+        if (!container.is(e.target) && container.has(e.target).length === 0) {
+          if ($('body').hasClass('mobile-nav-active')) {
+            $('body').removeClass('mobile-nav-active');
+            $('.mobile-nav-toggle i').toggleClass('icofont-navigation-menu icofont-close');
+            $('.mobile-nav-overly').fadeOut();
+          }
+        }
+      });
+    }
   }
 
-  // Stick the header at top on scroll
-  $("#header").sticky({
-    topSpacing: 0,
-    zIndex: '50'
-  });
+  // Ejecutar si el navbar ya existe en el DOM, o esperar al evento de carga_navbar.js
+  if ($('.nav-menu').length) {
+    initHeaderYMenuMovil();
+  }
+  document.addEventListener('navbarCargado', initHeaderYMenuMovil);
 
   // Smooth scroll for the navigation menu and links with .scrollto classes
-  var scrolltoOffset = $('#header').outerHeight() - 2;
   $(document).on('click', '.nav-menu a, .mobile-nav a, .scrollto', function(e) {
     if (location.pathname.replace(/^\//, '') == this.pathname.replace(/^\//, '') && location.hostname == this.hostname) {
       var target = $(this.hash);
       if (target.length) {
         e.preventDefault();
 
+        var scrolltoOffset = ($('#header').outerHeight() || 70) - 2;
         var scrollto = target.offset().top - scrolltoOffset;
 
         if ($(this).attr("href") == '#header') {
@@ -72,6 +137,7 @@ btn.addEventListener("click",
     if (window.location.hash) {
       var initial_nav = window.location.hash;
       if ($(initial_nav).length) {
+        var scrolltoOffset = ($('#header').outerHeight() || 70) - 2;
         var scrollto = $(initial_nav).offset().top - scrolltoOffset;
         $('html, body').animate({
           scrollTop: scrollto
@@ -80,47 +146,12 @@ btn.addEventListener("click",
     }
   });
 
-  // Mobile Navigation
-  if ($('.nav-menu').length) {
-    var $mobile_nav = $('.nav-menu').clone().prop({
-      class: 'mobile-nav d-lg-none'
-    });
-    $('body').append($mobile_nav);
-    $('body').prepend('<button type="button" class="mobile-nav-toggle d-lg-none"><i class="icofont-navigation-menu"></i></button>');
-    $('body').append('<div class="mobile-nav-overly"></div>');
-
-    $(document).on('click', '.mobile-nav-toggle', function(e) {
-      $('body').toggleClass('mobile-nav-active');
-      $('.mobile-nav-toggle i').toggleClass('icofont-navigation-menu icofont-close');
-      $('.mobile-nav-overly').toggle();
-    });
-
-    $(document).on('click', '.mobile-nav .drop-down > a', function(e) {
-      e.preventDefault();
-      $(this).next().slideToggle(300);
-      $(this).parent().toggleClass('active');
-    });
-
-    $(document).click(function(e) {
-      var container = $(".mobile-nav, .mobile-nav-toggle");
-      if (!container.is(e.target) && container.has(e.target).length === 0) {
-        if ($('body').hasClass('mobile-nav-active')) {
-          $('body').removeClass('mobile-nav-active');
-          $('.mobile-nav-toggle i').toggleClass('icofont-navigation-menu icofont-close');
-          $('.mobile-nav-overly').fadeOut();
-        }
-      }
-    });
-  } else if ($(".mobile-nav, .mobile-nav-toggle").length) {
-    $(".mobile-nav, .mobile-nav-toggle").hide();
-  }
-
   // Navigation active state on scroll
   var nav_sections = $('section');
-  var main_nav = $('.nav-menu, .mobile-nav');
 
   $(window).on('scroll', function() {
     var cur_pos = $(this).scrollTop() + 200;
+    var main_nav = $('.nav-menu, .mobile-nav');
 
     nav_sections.each(function() {
       var top = $(this).offset().top,
@@ -221,6 +252,5 @@ btn.addEventListener("click",
   $(window).on('load', function() {
     aos_init();
   });
-
 
 })(jQuery);
