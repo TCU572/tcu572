@@ -1,0 +1,24 @@
+---
+// PLANTILLA PARA UNA PÁGINA NUEVA (los archivos que empiezan con "_" NO se publican).
+// 1. Copia este archivo a src/pages/<carpeta>/<nombre>.astro  (sin el "_")
+// 2. Cambia el título y escribe tu contenido dentro de <main>.
+// Ajusta los "../" del import según la profundidad: pages/x.astro → '../layouts/...'
+//                                                  pages/a/x.astro → '../../layouts/...'
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Título de la página">
+  <main id="main">
+    <section class="portfolio-details">
+      <div class="container">
+        <h1 class="display-5">Título</h1>
+        <p>Contenido…</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Opcional: JS que solo necesita esta página
+  <Fragment slot="scripts">
+    <script is:inline>console.log('solo en esta página');</script>
+  </Fragment>
+  -->
+</Layout>
