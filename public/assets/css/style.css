@@ -2,8 +2,11 @@
 # General
 --------------------------------------------------------------*/
 body {
-  font-family: "Open Sans", sans-serif;
-  color: #094848;
+  font-family: "Poppins", sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6, .font-primary {
+  font-family: "Poppins", sans-serif;
 }
 
 a {
@@ -13,10 +16,6 @@ a {
 a:hover {
   color: #094848;
   text-decoration: none;
-}
-
-h1, h2, h3, h4, h5, h6, .font-primary {
-  font-family: "Raleway", sans-serif;
 }
 
 
