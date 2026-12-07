@@ -1,0 +1,90 @@
+---
+/**
+ * LAYOUT MAESTRO (equivalente a _Layout.cshtml de ASP.NET)
+ *
+ *   - <slot />                  → el contenido de cada página (@RenderBody)
+ *   - <slot name="head" />      → CSS/meta extra solo para una página   (@section Head)
+ *   - <slot name="scripts" />   → JS extra solo para una página         (@section Scripts)
+ *
+ * Uso en una página:
+ *   ---
+ *   import Layout from '../layouts/Layout.astro';
+ *   ---
+ *   <Layout title="Mi página">
+ *     <main id="main"> ...contenido... </main>
+ *   </Layout>
+ */
+import Navbar from '../components/Navbar.astro';
+import PasswordModal from '../components/PasswordModal.astro';
+import Footer from '../components/Footer.astro';
+import CalendarWidget from '../components/CalendarWidget.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  calendar?: boolean; // muestra el botón flotante del calendario
+}
+
+const { title = 'TCU-572', description = '', calendar = false } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <title>{title}</title>
+  <meta content={description} name="description">
+  <meta content="" name="keywords">
+
+  <!-- Favicons -->
+  <link href="/assets/img/logos/Logos para web TCU 572_64x64px.png" rel="icon">
+  <link href="/assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">°
+  <!-- Vendor CSS Files -->
+  <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/assets/vendor/icofont/icofont.min.css" rel="stylesheet">
+  <link href="/assets/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
+  <link href="/assets/vendor/animate.css/animate.min.css" rel="stylesheet">
+  <link href="/assets/vendor/venobox/venobox.css" rel="stylesheet">
+  <link href="/assets/vendor/owl.carousel/assets/owl.carousel.min.css" rel="stylesheet">
+  <link href="/assets/vendor/aos/aos.css" rel="stylesheet">
+
+  <!-- Template Main CSS File -->
+  <link href="/assets/css/style.css" rel="stylesheet">
+
+  <slot name="head" />
+</head>
+
+<body>
+  <Navbar />
+  <PasswordModal />
+
+  <slot />°
+
+  <Footer />
+  {calendar && <CalendarWidget />}
+
+  <!-- Vendor JS Files -->
+  <script is:inline src="/assets/vendor/jquery/jquery.min.js"></script>
+  <script is:inline src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script is:inline src="/assets/vendor/jquery.easing/jquery.easing.min.js"></script>
+  <script is:inline src="/assets/vendor/php-email-form/validate.js"></script>
+  <script is:inline src="/assets/vendor/jquery-sticky/jquery.sticky.js"></script>
+  <script is:inline src="/assets/vendor/venobox/venobox.min.js"></script>
+  <script is:inline src="/assets/vendor/waypoints/jquery.waypoints.min.js"></script>
+  <script is:inline src="/assets/vendor/counterup/counterup.min.js"></script>
+  <script is:inline src="/assets/vendor/owl.carousel/owl.carousel.min.js"></script>
+  <script is:inline src="/assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+  <script is:inline src="/assets/vendor/aos/aos.js"></script>
+
+  <!-- Template Main JS File -->
+  <script is:inline src="/assets/js/main.js"></script>
+
+  <slot name="scripts" />
+</body>
+</html>
